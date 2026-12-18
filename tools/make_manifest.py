@@ -19,4 +19,4 @@ for folder in sorted((root / "characters").iterdir()):
 manifest = {"version": version, "notes": release.get("notes", ""),
             "notices": release.get("notices", []), "characters": characters}
 (root / "dist" / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
-print(json.dumps(manifest, ensure_ascii=False, indent=1))
+print("manifest ok")
