@@ -1,0 +1,7 @@
+data/
+__pycache__/
+*.log
+config.json
+dist/
+build/
+build_persona.txt

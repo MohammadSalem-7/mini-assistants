@@ -1,0 +1,34 @@
+{
+ "id": "medo",
+ "name": "ميدو الصغير",
+ "name_en": "Medo",
+ "owner": "ميدو",
+ "owner_en": "Medo",
+ "exe": "Medo",
+ "registry": "MedoJr",
+ "old_registry": [
+  "Horus"
+ ],
+ "hotkey": "M",
+ "timezone": "",
+ "model_dialect": "Egyptian Arabic",
+ "default_skin": "baby",
+ "colors": true,
+ "skins": {
+  "baby": {
+   "label": "البيبي",
+   "step": 1,
+   "native": -1
+  },
+  "cap": {
+   "label": "أبو كاب",
+   "laugh_eyes_closed": true
+  },
+  "kid": {
+   "label": "التيشيرت الأبيض"
+  },
+  "horus": {
+   "label": "حورس"
+  }
+ }
+}

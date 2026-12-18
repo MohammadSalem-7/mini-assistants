@@ -1,0 +1,21 @@
+{
+ "id": "hamouda",
+ "name": "حمودة الصغير",
+ "name_en": "Hamouda",
+ "owner": "محمد",
+ "owner_en": "Mohammed",
+ "exe": "Hamouda",
+ "registry": "HamoudaJr",
+ "old_registry": [],
+ "hotkey": "H",
+ "timezone": "Africa/Cairo",
+ "model_dialect": "Palestinian Arabic",
+ "default_skin": "hamouda",
+ "colors": false,
+ "skins": {
+  "hamouda": {
+   "label": "حمودة",
+   "step": 2
+  }
+ }
+}
