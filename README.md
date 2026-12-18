@@ -15,7 +15,11 @@ Needs Python 3.12 or newer. User data is saved in `data/<character>`.
 
     build_all.bat
 
-Builds one exe per character into `dist`. Pushing a tag like `v1.0.1` builds and publishes them on GitHub Releases, and installed assistants check there for updates.
+Builds one exe per character into `dist`.
+
+## Updates
+
+The assistant checks GitHub Releases for a new version on startup, or from Settings > Updates. It asks before downloading, verifies the file, and replaces itself. Your data is not touched.
 
 ## New character
 
@@ -32,11 +36,14 @@ Builds one exe per character into `dist`. Pushing a tag like `v1.0.1` builds and
 5. `commands.json`: `dialect` maps words you say to the commands the program understands, `cancel` and `other` add extra words.
 6. Run `run.bat <id>`. `build_all.bat` picks the new folder up automatically.
 
-Or contact the developer, Mohammed Salem: https://mohammadsalem-7.github.io/me/
-
 ## License
 
 All rights reserved. See `LICENSE`.
+
+## Contact
+
+Developer: Mohammed Salem
+https://mohammadsalem-7.github.io/me/
 
 ---
 
@@ -57,7 +64,11 @@ All rights reserved. See `LICENSE`.
 
     build_all.bat
 
-بيبني exe لكل شخصية في مجلد `dist`. عند نشر tag زي `v1.0.1` بتتبني الشخصيات وتتنشر على GitHub Releases، والنسخ المنزّلة بتتحقق من هناك للتحديثات.
+بيبني exe لكل شخصية في مجلد `dist`.
+
+## التحديثات
+
+المساعد بيتحقق من إصدار جديد على GitHub Releases عند التشغيل، أو من الإعدادات > التحديثات. بيسأل قبل ما ينزّل، وبيتأكد من الملف، وبيبدّل نفسه. بياناتك مش بتتلمس.
 
 ## شخصية جديدة
 
@@ -74,8 +85,11 @@ All rights reserved. See `LICENSE`.
 5. `commands.json`: `dialect` بيحوّل كلامك للأوامر اللي البرنامج فاهمها، و`cancel` و`other` بيضيفوا كلمات.
 6. شغّل `run.bat <id>`. و`build_all.bat` بيلقط المجلد الجديد لوحده.
 
-أو تواصل مع المبرمج محمد سالم: https://mohammadsalem-7.github.io/me/
-
 ## الحقوق
 
 كل الحقوق محفوظة. التفاصيل في `LICENSE`.
+
+## التواصل
+
+المبرمج: محمد سالم
+https://mohammadsalem-7.github.io/me/
