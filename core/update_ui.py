@@ -35,7 +35,7 @@ class UpdateUI:
         if self.update_job and self.update_job.isRunning():
             return
         if manual:
-            self.say(_("بدوّر على تحديثات…"), "bot")
+            self.notify(_("بدوّر على تحديثات…"))
         self.update_job = Job(update.check)
         self.update_job.done.connect(lambda info, err: self.checked(info, err, manual))
         self.update_job.start()
@@ -43,39 +43,38 @@ class UpdateUI:
     def checked(self, info, err, manual):
         if err:
             if manual:
-                self.say(_("معرفتش أوصل لمكان التحديثات: {0}", err), "bot")
+                self.notify(_("معرفتش أوصل لمكان التحديثات: {0}", err))
             return
         seen = extras.settings()["seen_notices"]
         for notice in info["notices"]:
             if notice["id"] not in seen and notice["text"]:
-                self.say("📣 " + notice["text"], "bot")
-                self.show_panel_if_hidden()
+                self.notify("📣 " + notice["text"])
         extras.set_setting("seen_notices", sorted({*seen, *(n["id"] for n in info["notices"])}))
         if not info["available"]:
             if manual:
-                self.say(_("أنت على آخر إصدار ({0}) ✅", update.current()), "bot")
+                self.notify(_("أنت على آخر إصدار ({0}) ✅", update.current()))
             return
         notes = f"\n{info['notes']}" if info["notes"] else ""
         if not update.FROZEN:
-            self.say(_("فيه تحديث {0}، بس التحديث التلقائي بيشتغل من الـ exe بس.", info["version"]), "bot")
+            self.notify(_("فيه تحديث {0}، بس التحديث التلقائي بيشتغل من الـ exe بس.", info["version"]))
         elif self.confirm(_("فيه تحديث جديد {0} (عندك {1}).{2}\nأحدّث دلوقتي؟", info["version"], update.current(), notes)):
-            self.say(_("بنزّل التحديث… ممكن ياخد شوية ⬇️"), "bot")
+            self.notify(_("بنزّل التحديث… ممكن ياخد شوية ⬇️"))
             self.update_job = Job(lambda: update.download(info))
             self.update_job.done.connect(self.downloaded)
             self.update_job.start()
 
     def downloaded(self, path, err):
         if err:
-            self.say(_("فشل التحديث: {0}. نسختك القديمة سليمة.", err), "bot")
+            self.notify(_("فشل التحديث: {0}. نسختك القديمة سليمة.", err))
             return
         try:
             update.install(path)
         except OSError as e:
-            self.say(_("فشل التبديل: {0}. نسختك القديمة سليمة.", e), "bot")
+            self.notify(_("فشل التبديل: {0}. نسختك القديمة سليمة.", e))
             return
-        self.say(_("تم التحديث ✅ هفتح النسخة الجديدة…"), "bot")
+        self.notify(_("تم التحديث ✅ هفتح النسخة الجديدة…"))
         QTimer.singleShot(1200, QApplication.quit)
 
-    def show_panel_if_hidden(self):
-        if hasattr(self, "_show_panel"):
-            self._show_panel(True)
+    def notify(self, text):
+        self.say(text, "bot")
+        self.life.tell(text)

@@ -267,6 +267,7 @@ class Assistant(Actions, UpdateUI, QWidget):
         if self.front(Onboarding(self.music, self)):
             self.brain.reload()
             self.say(f"تمام يا {extras.settings()['name']}، أنا جاهز ✅", "bot")
+            QTimer.singleShot(4000, self.auto_check_updates)
             self.morning()
             if extras.settings()["files"]:
                 self.start_scan()

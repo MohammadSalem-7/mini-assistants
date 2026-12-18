@@ -4,7 +4,7 @@ from pathlib import Path
 
 core = Path(__file__).resolve().parent / "core"
 sys.path.insert(0, str(core))
-if len(sys.argv) > 1 and not os.environ.get("PERSONA"):
+if len(sys.argv) > 1 and not sys.argv[1].startswith("--") and not os.environ.get("PERSONA"):
     os.environ["PERSONA"] = sys.argv[1]
 
 if "--persona-id" in sys.argv:

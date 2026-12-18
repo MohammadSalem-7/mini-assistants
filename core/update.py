@@ -56,8 +56,9 @@ def verify_persona(path: Path) -> bool:
     out = WORK / "id.txt"
     out.unlink(missing_ok=True)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    env = {k: v for k, v in os.environ.items() if k != "PERSONA"}
     subprocess.run([str(path), SHOW_FILE, str(out)], timeout=120, creationflags=flags,
-                   capture_output=True)
+                   capture_output=True, env=env)
     try:
         return out.read_text(encoding="utf-8").strip() == persona.ID
     except OSError:

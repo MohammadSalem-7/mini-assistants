@@ -25,7 +25,7 @@ def system_volume(action: str) -> str:
     if sys.platform != "win32":
         return _("التحكم في صوت الجهاز شغال على ويندوز بس.")
     key = {"louder": 0xAF, "quieter": 0xAE, "mute": 0xAD}[action]
-    for _ in range(1 if action == "mute" else 5):
+    for press in range(1 if action == "mute" else 5):
         ctypes.windll.user32.keybd_event(key, 0, 0, 0)
         ctypes.windll.user32.keybd_event(key, 0, 2, 0)
     return {"louder": _("🔊 عليت صوت الجهاز"), "quieter": _("🔉 وطيت صوت الجهاز"),

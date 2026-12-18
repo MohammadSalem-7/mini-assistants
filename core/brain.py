@@ -345,7 +345,7 @@ class Brain:
         start = len(self.history)
         self.history.append({"role": "user", "content": text})
         try:
-            for _ in range(5):
+            for attempt in range(5):
                 msg = self._post(base, model)
                 self.history.append(msg)
                 calls = msg.get("tool_calls")
