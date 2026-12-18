@@ -1,4 +1,3 @@
-"""شغّل الملف ده: python assistant.py"""
 from persona import _
 import persona
 import sys
@@ -149,10 +148,8 @@ class Assistant(Actions, UpdateUI, QWidget):
         self.mic_timer.timeout.connect(self.toggle_mic)
         self.life = Life(self)
         self.bot.patted.connect(self.pat)
-        # الفيلم ممكن يتفتح من thread الشات، فلازم signal
         self.movie_opened.connect(self.life.start_movie)
         self.brain.picker.on_movie = self.movie_opened.emit
-        # لما الموديل يفهم طلبك ويحتاج الواجهة
         self.command_requested.connect(self.run_requested)
         self.brain.on_command = self.command_requested.emit
         self.load_theme()
@@ -172,7 +169,7 @@ class Assistant(Actions, UpdateUI, QWidget):
         if self.scanner and self.scanner.isRunning():
             return
         self.say(_("بفحص الجهاز، ممكن ياخد شوية… تقدر تكمل كلام عادي 🔍"), "bot")
-        self.scanner = Worker(library.scan)  # لوحده عشان الشات ميقفش
+        self.scanner = Worker(library.scan)
         self.scanner.done.connect(lambda text: self.say(text, "bot"))
         self.scanner.start()
 
@@ -206,11 +203,11 @@ class Assistant(Actions, UpdateUI, QWidget):
     def _show_panel(self, show):
         if show == self.panel.isVisible():
             return
-        corner = self.geometry().bottomRight()  # الشخصية تفضل مكانها
+        corner = self.geometry().bottomRight()
         self.panel.setVisible(show)
         self.layout().activate()
         self.resize(self.sizeHint())
-        left = self.screen().availableGeometry().left()  # ما يخرجش بره الشاشة
+        left = self.screen().availableGeometry().left()
         self.move(max(left, corner.x() - self.width() + 1), corner.y() - self.height() + 1)
         if show:
             self.activateWindow()
@@ -236,13 +233,12 @@ class Assistant(Actions, UpdateUI, QWidget):
         if action and not extras.settings()["clipboard"]:
             self.say(_("مش معايا صلاحية أشوف المنسوخ. فعّلها من «اسألني من الأول»."), "bot")
         elif action:
-            clip = QApplication.clipboard().text()  # لازم تتقري من الواجهة
+            clip = QApplication.clipboard().text()
             self.run_job(lambda: self.brain.explain(action, clip))
         else:
             self.run_job(lambda: self.brain.reply(text))
 
     def route_gui(self, text) -> bool:
-        """الأوامر اللي محتاجة الواجهة. بيرجع True لو نفذها."""
         if text in ("الإعدادات", "الاعدادات", "settings"):
             self.open_settings()
         elif text in ("غير شكلك", "غيري شكلك", "غير الشكل"):
@@ -306,7 +302,7 @@ class Assistant(Actions, UpdateUI, QWidget):
         self.bot.set_state("error" if failed else "happy", back_after_ms=1800)
 
     def check_reminders(self):
-        self.morning()  # لو الجهاز فضل فاتح لتاني يوم
+        self.morning()
         phase = self.brain.pomodoro.tick()
         for text in tools.due_reminders() + ([phase] if phase else []):
             self._show_panel(True)
@@ -319,7 +315,7 @@ def main():
     logs.setup()
     update.cleanup()
     app = QApplication(sys.argv)
-    app.setQuitOnLastWindowClosed(False)  # بيستخبى وقت الشاشة الكاملة من غير ما يقفل
+    app.setQuitOnLastWindowClosed(False)
     window = Assistant()
     window.show()
     hotkey = features.Hotkey(window.summon)

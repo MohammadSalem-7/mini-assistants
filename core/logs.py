@@ -1,4 +1,3 @@
-"""ملف الأخطاء <الشخصية>.log: ابعته لو حاجة وقعت."""
 import logging
 import sys
 import threading

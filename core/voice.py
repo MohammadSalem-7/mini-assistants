@@ -1,4 +1,3 @@
-"""تسجيل صوتك، ونطق الرد، وأصوات صغيرة."""
 import io
 import math
 import re
@@ -40,7 +39,6 @@ class Recorder(QObject):
         return True
 
     def stop(self) -> bytes:
-        """بيرجع ملف wav، أو bytes فاضية لو مفيش صوت."""
         self.source.stop()
         self.source = None
         raw = bytes(self.buffer.data())
@@ -56,7 +54,6 @@ class Recorder(QObject):
 
 
 class Speaker:
-    """صوت ويندوز العربي (مجاني). لازم يكون متسطب من إعدادات اللغة."""
 
     def __init__(self):
         self.tts = None
@@ -80,7 +77,6 @@ class Speaker:
 
 
 class Chirp:
-    """ضحكة صغيرة متولدة بالكود. تقدر تبدلها بملف assets صوتك."""
 
     def __init__(self):
         path = HERE / "giggle.wav"

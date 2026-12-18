@@ -1,4 +1,3 @@
-"""الاختصار، والتشغيل مع ويندوز، والملاحظات، وأوضاع المذاكرة والشغل."""
 from persona import _
 import persona
 import ctypes
@@ -15,7 +14,6 @@ from paths import FROZEN, HERE
 NOTES = HERE / "notes.json"
 MODES = HERE / "modes.json"
 
-# ---------- الأوضاع (عدّلها من modes.json) ----------
 DEFAULT_MODES = {
     "مذاكرة": {"open": ["https://youtube.com", "المفكرة"], "music": True, "focus": 25, "break": 5},
     "شغل": {"open": ["https://github.com", "visual studio code"], "music": True, "focus": 50, "break": 10},
@@ -59,7 +57,6 @@ class Pomodoro:
         return _("فاضل حوالي {0} دقيقة على {1}.", minutes, 'آخر الراحة' if self.resting else 'الراحة')
 
     def tick(self):
-        """بيرجع رسالة لما المرحلة تخلص."""
         if not self.until or time.time() < self.until:
             return None
         self.resting = not self.resting
@@ -67,7 +64,6 @@ class Pomodoro:
         return _("☕ راحة {0} دقايق، قوم اتحرك.", self.rest) if self.resting else _("💪 الراحة خلصت، يلا نكمل.")
 
 
-# ---------- الملاحظات ----------
 def add_note(text: str) -> str:
     notes = _read(NOTES, [])
     notes.append(text.strip())
@@ -98,7 +94,6 @@ def remind_note(number: int, minutes: int) -> str:
     return tools.add_reminder(notes[number - 1], minutes)
 
 
-# ---------- التشغيل مع ويندوز ----------
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
 
@@ -121,7 +116,7 @@ def set_startup(enabled: bool) -> str:
     exe = Path(sys.executable).with_name("pythonw.exe")
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as key:
         try:
-            for old in persona.cfg.get("old_registry", []):  # أسماء قديمة
+            for old in persona.cfg.get("old_registry", []):
                 winreg.DeleteValue(key, old)
         except FileNotFoundError:
             pass
@@ -136,7 +131,6 @@ def set_startup(enabled: bool) -> str:
     return _("مش هشتغل مع بداية ويندوز.")
 
 
-# ---------- اختصار Ctrl+Alt+H ----------
 class Hotkey(QAbstractNativeEventFilter):
     def __init__(self, callback):
         super().__init__()
@@ -150,6 +144,6 @@ class Hotkey(QAbstractNativeEventFilter):
     def nativeEventFilter(self, event_type, message):
         if sys.platform == "win32" and event_type == b"windows_generic_MSG":
             from ctypes import wintypes
-            if wintypes.MSG.from_address(int(message)).message == 0x0312:  # WM_HOTKEY
+            if wintypes.MSG.from_address(int(message)).message == 0x0312:
                 self.callback()
         return False, 0

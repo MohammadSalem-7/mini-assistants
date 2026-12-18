@@ -1,4 +1,3 @@
-"""واجهة التحديث: فحص هادي عند التشغيل، وإشعارات، وسؤال قبل التنزيل."""
 import re
 
 from PyQt6.QtCore import QThread, QTimer, pyqtSignal
@@ -11,7 +10,7 @@ from persona import _
 
 
 class Job(QThread):
-    done = pyqtSignal(object, object)  # (النتيجة, الخطأ)
+    done = pyqtSignal(object, object)
 
     def __init__(self, job):
         super().__init__()
@@ -26,7 +25,6 @@ class Job(QThread):
 
 
 class UpdateUI:
-    """mixin لشباك المساعد."""
     update_job = None
 
     def auto_check_updates(self):

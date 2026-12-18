@@ -3,7 +3,6 @@ cd /d "%~dp0"
 echo Installing requirements...
 python -m pip install -r requirements.txt pyinstaller
 if errorlevel 1 goto fail
-rem قراية دقيقة الفيلم، لو فشل التثبيت مش مشكلة
 python -m pip install winrt-runtime winrt-Windows.Foundation winrt-Windows.Media.Control
 if exist dist rmdir /s /q dist
 for /d %%d in (characters\*) do call :one %%~nxd

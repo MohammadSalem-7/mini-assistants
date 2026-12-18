@@ -1,4 +1,3 @@
-"""بيعمل dist/manifest.json بعد البناء: الإصدار، وهاش كل exe، ورابطه، وملاحظات الإصدار والإشعارات من release.json."""
 import hashlib
 import json
 import sys

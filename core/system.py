@@ -1,4 +1,3 @@
-"""التعامل مع ويندوز: الشاشة الكاملة، البطارية، النت، أزرار الميديا، المشغل، القفل، التنزيلات."""
 from persona import _
 import asyncio
 import ctypes
@@ -18,7 +17,6 @@ WIN = sys.platform == "win32"
 
 
 def fullscreen(own_window=0) -> bool:
-    """هل فيه برنامج تاني مغطي الشاشة كلها؟"""
     if not WIN:
         return False
     from ctypes import wintypes
@@ -37,7 +35,7 @@ def fullscreen(own_window=0) -> bool:
         return False
     name = ctypes.create_unicode_buffer(64)
     user.GetClassNameW(hwnd, name, 64)
-    if name.value in ("Progman", "WorkerW", "Shell_TrayWnd"):  # سطح المكتب
+    if name.value in ("Progman", "WorkerW", "Shell_TrayWnd"):
         return False
     rect, info = wintypes.RECT(), Info(cbSize=ctypes.sizeof(Info))
     user.GetWindowRect(hwnd, ctypes.byref(rect))
@@ -48,7 +46,6 @@ def fullscreen(own_window=0) -> bool:
 
 
 def battery():
-    """(النسبة, هل على الشاحن) أو None."""
     if not WIN:
         return None
 
@@ -72,7 +69,6 @@ def online() -> bool:
 
 
 def media_key(action: str) -> str:
-    """بيتحكم في أي مشغل: يوتيوب، ميديا بلاير، وغيرهم."""
     if not WIN:
         return _("التحكم في المشغلات شغال على ويندوز بس.")
     key = {"pause": 0xB3, "resume": 0xB3, "next": 0xB0, "previous": 0xB1}[action]
@@ -83,7 +79,6 @@ def media_key(action: str) -> str:
 
 
 def _session(seek=None):
-    """(الثانية الحالية, المدة) من مشغل ويندوز 11، أو None."""
     try:
         from winrt.windows.media.control import \
             GlobalSystemMediaTransportControlsSessionManager as Manager
@@ -97,7 +92,6 @@ def _session(seek=None):
                 await session.try_change_playback_position_async(int(seek * 10_000_000))
             return line.position.total_seconds(), line.end_time.total_seconds()
 
-        # في thread لوحده عشان ما يعلقش الواجهة
         with ThreadPoolExecutor(1) as pool:
             return pool.submit(asyncio.run, run()).result(timeout=5)
     except ImportError:
@@ -119,7 +113,7 @@ def shutdown(seconds: int, restart: bool = False) -> str:
     if not WIN:
         return _("قفل الجهاز شغال على ويندوز بس.")
     hidden = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    subprocess.run(["shutdown", "/a"], capture_output=True, creationflags=hidden)  # ميعاد قديم
+    subprocess.run(["shutdown", "/a"], capture_output=True, creationflags=hidden)
     done = subprocess.run(["shutdown", "/r" if restart else "/s", "/t", str(seconds)],
                           capture_output=True, creationflags=hidden)
     if done.returncode:
@@ -137,7 +131,6 @@ def cancel_shutdown() -> str:
     return _("لغيت قفل الجهاز.")
 
 
-# ---------- ترتيب التنزيلات ----------
 FOLDERS = {
     "صور": {".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp"},
     "فيديو": {".mp4", ".mkv", ".avi", ".mov", ".webm"},
@@ -153,7 +146,6 @@ def plan_downloads(folder: Path = None) -> list:
     folder = folder or Path.home() / "Downloads"
     moves = []
     for f in folder.iterdir() if folder.is_dir() else []:
-        # الملفات اللي لسه جديدة ممكن تكون بتنزل
         if not f.is_file() or time.time() - f.stat().st_mtime < 300:
             continue
         for name, exts in FOLDERS.items():
@@ -167,7 +159,7 @@ def apply_moves(moves: list) -> str:
     for source, target in moves:
         target.parent.mkdir(exist_ok=True)
         number = 1
-        while target.exists():  # مفيش ملف بيتكتب فوق ملف
+        while target.exists():
             target = target.with_name(f"{source.stem} ({number}){source.suffix}")
             number += 1
         try:

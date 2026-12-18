@@ -1,4 +1,3 @@
-"""شخصية المساعد: روبوت أسود بهودي وشاشة فيها عين حورس. كلها مرسومة بالكود."""
 import math
 import time
 
@@ -13,7 +12,6 @@ from PyQt6.QtWidgets import QWidget
 GOLD = QColor("#c9a24b")
 BODY = QColor("#15121c")
 HOOD = QColor("#221c2e")
-# لون العين حسب الحالة
 GLOW = {
     "idle": QColor("#38e8ff"),
     "thinking": QColor("#b06bff"),
@@ -76,7 +74,6 @@ class Character(QWidget):
         self._tick += 1
         self.update()
 
-    # ---------- الرسم ----------
     def paintEvent(self, _):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -88,7 +85,6 @@ class Character(QWidget):
         else:
             bob = math.sin(self._tick / (32 if sleeping else 14)) * 4
 
-        # ظل
         p.setPen(Qt.PenStyle.NoPen)
         p.setBrush(QColor(0, 0, 0, 70))
         p.drawEllipse(QRectF(42 + bob / 2, 158, 66 - bob, 8))
@@ -110,7 +106,6 @@ class Character(QWidget):
 
         gold_pen = QPen(GOLD, 2)
 
-        # الرجلين والإيدين والجسم
         p.setPen(gold_pen)
         p.setBrush(BODY)
         p.drawRoundedRect(QRectF(52, 132, 18, 22), 8, 8)
@@ -119,7 +114,6 @@ class Character(QWidget):
         p.drawEllipse(QRectF(102, 104, 18, 28))
         p.drawRoundedRect(QRectF(44, 94, 62, 46), 18, 18)
 
-        # الهودي بطرف مدبب
         hood = QPainterPath(QPointF(75, 6))
         hood.cubicTo(100, 16, 138, 30, 132, 74)
         hood.cubicTo(130, 102, 104, 110, 75, 110)
@@ -128,7 +122,6 @@ class Character(QWidget):
         p.setBrush(HOOD)
         p.drawPath(hood)
 
-        # الشاشة
         screen = QRectF(34, 36, 82, 60)
         p.setBrush(QColor("#07060b"))
         p.drawRoundedRect(screen, 24, 24)
@@ -143,7 +136,6 @@ class Character(QWidget):
 
         self._draw_eye(p, glow)
 
-        # جوهرة على الصدر
         gem = QPainterPath(QPointF(75, 114))
         for x, y in ((82, 122), (75, 132), (68, 122)):
             gem.lineTo(x, y)
@@ -159,7 +151,6 @@ class Character(QWidget):
         p.setPen(pen)
         p.setBrush(Qt.BrushStyle.NoBrush)
 
-        # الحاجب
         brow = QPainterPath(QPointF(50, 54))
         brow.quadTo(74, 40, 102, 52)
         p.drawPath(brow)
@@ -181,7 +172,6 @@ class Character(QWidget):
             p.setPen(pen)
             p.setBrush(Qt.BrushStyle.NoBrush)
 
-        # خط عين حورس النازل والذيل الملفوف
         p.drawLine(QPointF(72, 75), QPointF(68, 89))
         tail = QPainterPath(QPointF(81, 73))
         tail.cubicTo(88, 86, 100, 92, 104, 83)
@@ -196,9 +186,8 @@ class Character(QWidget):
     def _sprite(self, sleeping):
         if self.skin == "horus":
             return None
-        closed = sleeping or self._tick % 100 < 5  # رمشة كل 4 ثواني تقريباً
+        closed = sleeping or self._tick % 100 < 5
         if persona.skin(self.skin).get("laugh_eyes_closed"):
-            # صورته الأصلية ضاحك وعينه مقفولة، فبتظهر وهو مبسوط أو بيرمش
             laughing = self.state == "happy" or self.dancing
             name = self.skin if closed or laughing else f"{self.skin}_open"
         else:
@@ -206,7 +195,7 @@ class Character(QWidget):
         image = self._image(name)
         if image.isNull():
             image = self._image(self.skin)
-        return None if image.isNull() else image  # لو الصورة ناقصة ارسم حورس
+        return None if image.isNull() else image
 
     def _walk_frame(self):
         if self.skin == "horus":
@@ -230,7 +219,6 @@ class Character(QWidget):
         hop = -abs(math.sin(self._tick / 3)) * 8 if self.state == "happy" else 0
         if sleeping:
             p.setOpacity(0.7)
-        # صورة البيبي وهو بيزحف وشه ناحية الشمال، والكبار ناحية اليمين
         native = persona.skin(self.skin).get("native", 1)
         if self.walking and self.direction != native:
             p.translate(150, 0)
@@ -255,7 +243,6 @@ class Character(QWidget):
             p.setFont(font)
             p.drawText(QPointF(x, 55 - phase * 40), symbol)
 
-    # ---------- السحب والضغط ----------
     def mousePressEvent(self, e):
         self.wake()
         if e.button() == Qt.MouseButton.LeftButton:

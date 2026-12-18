@@ -1,4 +1,3 @@
-"""الذاكرة، ومواعيدك، وصحصحة الصبح، ومشاريعك."""
 from persona import _
 import persona
 import datetime as dt
@@ -43,7 +42,6 @@ def set_setting(key, value):
     write(SETTINGS, {**settings(), key: value})
 
 
-# ---------- الوقت حسب التايم زون ----------
 def _zone():
     name = settings()["timezone"]
     zone = QTimeZone(name.encode()) if name else QTimeZone.systemTimeZone()
@@ -61,13 +59,11 @@ def now() -> dt.datetime:
 
 
 def stamp(moment: dt.datetime) -> float:
-    """وقت محلي (في التايم زون بتاعك) إلى epoch."""
     guess = moment.replace(tzinfo=dt.timezone.utc).timestamp()
     offset = _zone().offsetFromUtc(QDateTime.fromSecsSinceEpoch(int(guess)))
     return guess - offset
 
 
-# ---------- يفتكرك ----------
 def facts() -> list:
     return read(PROFILE, [])
 
@@ -95,9 +91,7 @@ def forget(number: int) -> str:
     return f"نسيت «{gone}»."
 
 
-# ---------- المواعيد ----------
 def add_appointment(text: str, when: str) -> str:
-    """when بالشكل 2026-12-15 18:00"""
     try:
         moment = dt.datetime.fromisoformat(when.strip())
     except ValueError:
@@ -121,7 +115,6 @@ def appointments(today_only=False) -> str:
                      for r in items[:10])
 
 
-# ---------- صحصحة الصبح ----------
 def _get(url, **params):
     with urllib.request.urlopen(url + "?" + urllib.parse.urlencode(params), timeout=10) as r:
         return json.load(r)
@@ -162,7 +155,6 @@ def briefing_due() -> bool:
     return s["briefing"] and today.hour >= 5 and s["last_briefing"] != today.date().isoformat()
 
 
-# ---------- المشاريع ----------
 def projects() -> dict:
     return read(PROJECTS, {})
 
@@ -218,7 +210,6 @@ def open_project(name: str) -> str:
     return opened + "\n" + git_status(name)
 
 
-# ---------- الأفلام اللي شفتها ----------
 WATCHED = HERE / "watched.json"
 
 

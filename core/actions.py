@@ -1,4 +1,3 @@
-"""أوامر محتاجة الواجهة: تأكيد، ميكروفون، سكرين شوت، ملفات مرمية عليه."""
 from persona import _
 import base64
 import re
@@ -28,10 +27,8 @@ TOGGLES = [
 
 
 class Actions:
-    """mixin لشباك المساعد."""
 
     def front(self, dialog):
-        """أي شباك يطلع في نص الشاشة وقدام الشخصية."""
         dialog.setWindowFlag(Qt.WindowType.WindowStaysOnTopHint, True)
         self.life.bubble.hide()
 
@@ -117,7 +114,6 @@ class Actions:
         if self.confirm(_("هنقل {0} ملف:\n{1}\n…\nأنفذ؟", len(moves), preview)):
             self.say(system.apply_moves(moves), "bot")
 
-    # ---------- اللي بيتبعت للموديل ----------
     def look_at_screen(self):
         if not self.confirm(_("هاخد صورة للشاشة وأبعتها لجوجل عشان أشرحها. متأكد إن مفيش باسوردات ظاهرة؟")):
             return
@@ -149,7 +145,6 @@ class Actions:
     def dropEvent(self, event):
         paths = [Path(u.toLocalFile()) for u in event.mimeData().urls() if u.isLocalFile()]
         if paths:
-            # نأجلها عشان رسالة التأكيد ما توقفش السحب
             QTimer.singleShot(0, lambda: self.read_dropped(paths[0]))
 
     def read_dropped(self, path):
@@ -177,7 +172,6 @@ class Actions:
             self.run_job(lambda: self.brain.explain("اشرح" if path.suffix in (".py", ".js", ".log")
                                                     else "لخص", text))
 
-    # ---------- الصوت ----------
     def toggle_mic(self):
         if self.recorder.recording:
             self.mic_timer.stop()
@@ -195,7 +189,7 @@ class Actions:
             self.worker.start()
         elif self.recorder.start():
             self.mic.setText("⏹")
-            self.music.output.setMuted(True)  # عشان الأغنية متتسجلش
+            self.music.output.setMuted(True)
             self.mic_timer.start(30000)
         else:
             self.say(_("مش لاقي ميكروفون."), "bot")
@@ -204,7 +198,6 @@ class Actions:
         self.bot.set_state("idle")
         if text.startswith("!"):
             return self.say(text[1:], "bot")
-        # نستنى الـ thread يقفل قبل ما نبدأ غيره
         self.worker.wait()
         self.voice_turn = True
         self.entry.setText(text)

@@ -1,4 +1,3 @@
-"""فهرس الجهاز: الألعاب والأغاني والأفلام والفيديوهات والصور. بيتحفظ على جهازك بس."""
 from persona import _
 import persona
 import json
@@ -63,14 +62,13 @@ def scan(folders=None) -> str:
             for d in dirs:
                 if d.lower() in SKIP or d.startswith((".", "$")):
                     continue
-                if parent in GAME_PARENTS:  # كل فولدر هنا لعبة
+                if parent in GAME_PARENTS:
                     exe = _game_exe(os.path.join(root, d))
                     if exe:
                         index["games"].append([d, exe])
                         continue
                 keep.append(d)
             dirs[:] = keep
-            # فيديوهات وصور Steam والألعاب مش بتاعتك
             parts = [p.lower() for p in Path(root).parts]
             if any(p.startswith("steam") or p in GAME_PARENTS for p in parts):
                 continue
@@ -99,7 +97,7 @@ def scan(folders=None) -> str:
 def load() -> dict:
     try:
         index = json.loads(INDEX.read_text(encoding="utf-8"))
-        return index if index.get("_v") == 2 else {}  # فهرس قديم يتعمل من جديد
+        return index if index.get("_v") == 2 else {}
     except (OSError, ValueError):
         return {}
 
@@ -118,7 +116,6 @@ def find(kind: str, query: str) -> list:
 
 
 class Picker:
-    """بيعرض اقتراحات ويستنى المستخدم يختار."""
 
     def __init__(self, music):
         self.music = music
@@ -142,14 +139,13 @@ class Picker:
         seen = extras.watched() if kind == "movies" else {}
         fresh = [m for m in matches if m[1] not in seen]
         old = [m for m in matches if m[1] in seen]
-        self.items = random.sample(fresh, min(8, len(fresh)))  # اللي لسه متشافش الأول
+        self.items = random.sample(fresh, min(8, len(fresh)))
         self.items += random.sample(old, min(8 - len(self.items), len(old)))
         lines = "\n".join(f"{i}. {name}" + (_(" (شفته)") if path in seen else "")
                           for i, (name, path) in enumerate(self.items, 1))
         return _("عندك {0} من الـ{1}. اختار رقم أو اسم (أو «غيرهم»):\n{2}", len(matches), LABELS[kind], lines)
 
     def answer(self, text: str):
-        """بيرجع رد لو الكلام اختيار من القايمة، وإلا None."""
         if not self.kind:
             return None
         t = " ".join(normalize(text).split())

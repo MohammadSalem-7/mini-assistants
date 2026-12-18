@@ -1,4 +1,3 @@
-"""مشغّل الأغاني: بيختار على ذوقه وبيتعلم من السكيب."""
 from persona import _
 import ctypes
 import json
@@ -23,11 +22,10 @@ def normalize(text: str) -> str:
 
 
 def system_volume(action: str) -> str:
-    """صوت ويندوز كله، كأنك دوست على زراير الصوت في الكيبورد."""
     if sys.platform != "win32":
         return _("التحكم في صوت الجهاز شغال على ويندوز بس.")
     key = {"louder": 0xAF, "quieter": 0xAE, "mute": 0xAD}[action]
-    for _ in range(1 if action == "mute" else 5):  # كل دوسة 2%
+    for _ in range(1 if action == "mute" else 5):
         ctypes.windll.user32.keybd_event(key, 0, 0, 0)
         ctypes.windll.user32.keybd_event(key, 0, 2, 0)
     return {"louder": _("🔊 عليت صوت الجهاز"), "quieter": _("🔉 وطيت صوت الجهاز"),
@@ -35,7 +33,6 @@ def system_volume(action: str) -> str:
 
 
 class Music(QObject):
-    # الأوامر ممكن تيجي من thread تاني، فالمشغل نفسه بيتحرك عن طريق signal
     do = pyqtSignal(str, str)
     now = pyqtSignal(str)
 
@@ -50,7 +47,7 @@ class Music(QObject):
         self.history = self.data.setdefault("history", [])
         self.current = self.data.get("current")
         self.state = "stopped"
-        self.waiting = False  # مستني المستخدم يكتب المسار
+        self.waiting = False
         self.player = QMediaPlayer()
         self.output = QAudioOutput()
         self.output.setVolume(0.6)
@@ -88,7 +85,7 @@ class Music(QObject):
                 for f in files if Path(f).suffix.lower() in EXTS]
 
     def _from_library(self):
-        try:  # لو مفيش فولدر محدد، خد الأغاني اللي لقاها الفحص
+        try:
             allowed = json.loads((HERE / "settings.json").read_text(encoding="utf-8-sig"))["files"]
             index = json.loads((HERE / "library.json").read_text(encoding="utf-8"))
             return [p for _, p in index["songs"] if os.path.isfile(p)] if allowed else []
@@ -108,7 +105,6 @@ class Music(QObject):
     def resume(self) -> str:
         if not self.current or not os.path.isfile(self.current):
             return self.play(fresh=True)
-        # بعد ما البرنامج يتقفل لازم نحمّل الملف من تاني
         if self.player.source().isEmpty():
             return self.play_path(self.current)
         self.state = "playing"
@@ -133,7 +129,6 @@ class Music(QObject):
         return _("فين فولدر الأغاني؟ ابعتلي المسار (مثلاً C:\\Users\\{owner_en}\\Music).")
 
     def play(self, query: str = "", fresh: bool = False) -> str:
-        # «شغل» بعد إيقاف بتكمل نفس الأغنية مش بتعديها
         if not query and not fresh and self.current and self.state != "playing" \
                 and os.path.isfile(self.current):
             return self.resume()
@@ -147,7 +142,6 @@ class Music(QObject):
                 return _("ملقتش أغنية فيها «{0}».", query)
             track = random.choice(matches)
         else:
-            # على ذوقه: اللي بتكمله بيظهر أكتر، واللي بتعديه أقل، من غير تكرار قريب
             recent = self.history[-min(10, len(tracks) - 1):] if len(tracks) > 1 else []
             pool = [t for t in tracks if t not in recent and t != self.current] or tracks
             weights = [max(0.2, 1 + 0.5 * self.data["scores"].get(t, 0)) for t in pool]
@@ -163,7 +157,7 @@ class Music(QObject):
         if not self.history:
             return _("مفيش أغنية قبلها.")
         track = self.history.pop()
-        self.current = None  # عشان الحالية متتحطش في السجل تاني
+        self.current = None
         return self.play_path(track)
 
     def control(self, action: str, query: str = "") -> str:
@@ -176,7 +170,6 @@ class Music(QObject):
         if action == "mute":
             return system_volume(action)
         if action in ("louder", "quieter"):
-            # من غير أغاني، أو لو صوتها وصل لآخره، نتحكم في صوت الجهاز
             playing = self.player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
             limit = 1.0 if action == "louder" else 0.0
             if not playing or abs(self.output.volume() - limit) < 0.01:

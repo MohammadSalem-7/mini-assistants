@@ -1,4 +1,3 @@
-"""الشخصية الحالية: بتتحدد بالمتغير PERSONA أو بملف persona.txt جنب الـ exe، وبتتحمل منها الإعدادات والقاموس."""
 import json
 import os
 import sys
@@ -39,7 +38,6 @@ fields = {"name": cfg["name"], "owner": cfg["owner"], "owner_en": cfg["owner_en"
 
 
 def _(text: str, *args) -> str:
-    """رسالة بلهجة الشخصية. النص المصري هو الأصل، والقاموس بيبدله لو الشخصية ليها صيغة تانية."""
     return catalog.get(text, text).format(*args, **fields)
 
 

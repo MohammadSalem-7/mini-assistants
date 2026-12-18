@@ -34,3 +34,6 @@ run.bat hamouda
 2. `git commit` و`git push`.
 3. `git tag v1.0.1` ثم `git push origin v1.0.1`.
 GitHub Actions بيبني كل الشخصيات وينشر الإصدار لوحده.
+
+## الحقوق
+كل الحقوق محفوظة © 2026 Mohammed Salem. التفاصيل في ملف `LICENSE`.

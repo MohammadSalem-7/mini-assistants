@@ -1,4 +1,3 @@
-"""الحاجات اللي المساعد يقدر يعملها. عشان تزود قدرة: اكتب دالة وضيفها في TOOLS."""
 from persona import _
 import json
 import os
@@ -9,11 +8,9 @@ from pathlib import Path
 from paths import HERE
 
 REMINDERS = HERE / "reminders.json"
-# ملفات ممكن تشغل كود، فمش بنفتحها من البحث
 BLOCKED = {".exe", ".bat", ".cmd", ".com", ".msi", ".ps1", ".vbs", ".js", ".jar",
            ".scr", ".reg", ".py", ".pyw", ".hta", ".wsf", ".lnk"}
 
-# أسماء مختصرة، زود عليها براحتك
 APPS = {
     "المفكرة": "notepad", "notepad": "notepad",
     "الآلة الحاسبة": "calc", "الالة الحاسبة": "calc", "calc": "calc",
@@ -43,7 +40,6 @@ def open_app(name: str) -> str:
         return open_url(SITES[key])
     target = APPS.get(key)
     if not target:
-        # دور في قائمة ابدأ
         matches = [s for s in _start_menu_shortcuts() if key in s.stem.lower()]
         if not matches:
             return _("ملقتش برنامج اسمه «{0}».", name)

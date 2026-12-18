@@ -1,4 +1,3 @@
-"""أسئلة أول تشغيل: بياناتك والصلاحيات."""
 from persona import _
 import os
 

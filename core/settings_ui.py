@@ -1,4 +1,3 @@
-"""شاشة الإعدادات."""
 from persona import _
 import persona
 from PyQt6.QtCore import Qt

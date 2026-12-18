@@ -1,4 +1,3 @@
-"""فهم أوامر قفل الجهاز بأي صيغة."""
 import datetime as dt
 import re
 
@@ -13,7 +12,6 @@ MINUTE = r"(?:دقيقه|دقايق|دقائق|دقيقة)"
 
 
 def parse(t: str):
-    """t متوحد الحروف. بيرجع (shutdown|restart|cancel, التوقيت) أو None."""
     if re.match(r"(?:ازاي|ليه|امتي|هو )", t):
         return None
     if re.search(r"(?:الغي|وقف) (?:ال)?(?:قفل|اطفاء|ريستارت)|(?:ما ?|م)(?:ت)?(?:قفل|طفي)ش", t):
@@ -26,9 +24,7 @@ def parse(t: str):
 
 
 def delay(text: str, now: dt.datetime):
-    """الثواني المطلوبة. 0 = دلوقتي، None = مش فاهم."""
     t = text
-    # «تلت ساعه» و«ربع ساعه» و«نص ساعه»
     for phrase, seconds in (("ربع ساعه", 900), ("تلت ساعه", 1200), ("نص ساعه", 1800)):
         if re.search(rf"(?<!و){phrase}", t):
             return seconds

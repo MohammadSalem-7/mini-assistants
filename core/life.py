@@ -1,4 +1,3 @@
-"""حياة الشخصية: المشي، الوقوع، الاستخبا، الكلام من نفسه، والتنبيهات."""
 from persona import _
 import persona
 import random
@@ -67,7 +66,6 @@ class Life(QObject):
             timer.timeout.connect(slot)
             timer.start(interval)
 
-    # ---------- الحركة ----------
     def area(self):
         screen = self.window.screen() or QApplication.primaryScreen()
         return screen.availableGeometry()
@@ -97,7 +95,7 @@ class Life(QObject):
             return
         busy = (w.panel.isVisible() or self.bot.sleeping or self.bot.dancing or self.movie
                 or self.bot.state != "idle" or not extras.settings()["walk"]
-                or not persona.skin(self.bot.skin).get("step"))  # اللي ليه خطوة بس بيتحرك
+                or not persona.skin(self.bot.skin).get("step"))
         if busy:
             if self.walking:
                 self.stop_walking()
@@ -120,7 +118,6 @@ class Life(QObject):
             self.bot.direction = self.direction
             w.move(x, self.floor())
 
-    # ---------- الشاشة الكاملة ----------
     def check_screen(self):
         full = system.fullscreen(int(self.window.winId()))
         if not full:
@@ -134,11 +131,9 @@ class Life(QObject):
             self.window.show()
 
     def appear(self):
-        """لما تناديه بالاختصار يظهر حتى فوق الشاشة الكاملة."""
         self.hidden, self.summoned = False, True
         self.window.show()
 
-    # ---------- الكلام من نفسه ----------
     def tell(self, text):
         if self.hidden:
             return
@@ -172,7 +167,6 @@ class Life(QObject):
             self.was_online = online
             self.tell(_("✅ النت رجع") if online else _("📡 النت قطع"))
 
-    # ---------- وقت الفيلم ----------
     def start_movie(self, path):
         self.stop_walking()
         self.movie = {"path": path, "seen": False, "since": time.time()}
@@ -196,7 +190,7 @@ class Life(QObject):
         if state:
             self.movie["seen"] = True
             position, end = state
-            if age > 20 and position > 30:  # قرب الآخر = خلصته
+            if age > 20 and position > 30:
                 extras.set_watched(self.movie["path"],
                                    0 if end and position > end * 0.95 else position)
         elif self.movie["seen"] or age > 3 * 3600:
