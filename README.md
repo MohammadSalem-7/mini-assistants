@@ -1,39 +1,77 @@
-# المساعدين الصغيرين (مشروع موحد)
+# mini-assistants
 
-كود واحد (`core/`) وكل شخصية مجلد في `characters/`.
+Small desktop assistants for Windows. Each one is a character that lives on your screen, walks around, and does things when you type to it: plays music from your folders, opens apps and files, sets timers and reminders, controls the volume, keeps notes, shows the weather, and shuts the PC down. Anything it doesn't know is passed to a language model through your own API key.
+
+All characters share one codebase. Each folder in `characters/` holds the name, images and dialect of one character. Included: `medo` (Egyptian) and `hamouda` (Palestinian).
+
+## Run
+
+    run.bat medo
+    run.bat hamouda
+
+Needs Python 3.12 or newer. User data is saved in `data/<character>`.
+
+## Build
+
+    build_all.bat
+
+Builds one exe per character into `dist`. Pushing a tag like `v1.0.1` builds and publishes them on GitHub Releases, and installed assistants check there for updates.
+
+## New character
+
+1. Copy `characters/hamouda` to `characters/<id>`.
+2. Put the images in `assets`, named after the skin: `<skin>.png`, `<skin>_blink.png`, `<skin>_walk1.png`, `<skin>_walk2.png`. Only the first is required.
+3. Edit `character.json`:
+   - `id`, `name`, `name_en`, `owner`, `owner_en`: names used in messages
+   - `exe`: output file name, `registry`: startup entry name
+   - `hotkey`: one letter, used as Ctrl+Alt+letter
+   - `timezone`: for example `Africa/Cairo`
+   - `model_dialect`: the dialect the language model replies in
+   - `default_skin` and `skins`: each skin has a `label`, and `step` (pixels per move) if it walks
+4. `dialect.json`: replaces messages. The key is the original Egyptian text, the value is the new text. Anything missing stays Egyptian.
+5. `commands.json`: `dialect` maps words you say to the commands the program understands, `cancel` and `other` add extra words.
+6. Run `run.bat <id>`. `build_all.bat` picks the new folder up automatically.
+
+## License
+
+All rights reserved. See `LICENSE`.
+
+---
+
+# مساعدين صغيرين
+
+مساعدين صغيرين لويندوز. كل واحد شخصية بتعيش على الشاشة وتمشي وتنفذ اللي تكتبه لها: تشغل أغاني من فولدراتك، وتفتح برامج وملفات، وتضبط تايمر وتنبيهات، وتتحكم في الصوت، وتسجل ملاحظات، وتجيب الطقس، وتقفل الجهاز. أي حاجة مش فاهماها بتبعتها لموديل لغة بمفتاحك إنت.
+
+الكود واحد لكل الشخصيات، وكل مجلد في `characters/` فيه اسم وصور ولهجة شخصية. الموجود: `medo` (مصري) و`hamouda` (فلسطيني).
 
 ## التشغيل
-```
-run.bat medo        (أو: python run.py medo)
-run.bat hamouda
-```
-بيانات كل شخصية (المفتاح، الذاكرة، الإعدادات) في `data/<الشخصية>/` وقت التطوير، وجنب الـ exe بعد البناء.
 
-## بناء exe (كل الشخصيات)
-`build_all.bat` بيبني كل الشخصيات اللي في `characters\` ويحط الـ exe في `dist\`.
+    run.bat medo
+    run.bat hamouda
+
+لازم Python 3.12 أو أحدث. بيانات المستخدم بتتحفظ في `data/<الشخصية>`.
+
+## البناء
+
+    build_all.bat
+
+بيبني exe لكل شخصية في مجلد `dist`. لما ترفع tag زي `v1.0.1` بيتبنوا ويتنشروا على GitHub Releases، والمساعدين المتسطبين بيتحققوا من هناك للتحديثات.
 
 ## شخصية جديدة
-انسخ مجلد `characters/hamouda` باسم جديد، وعدّل:
-- `character.json`: الاسم، الاختصار، الأشكال (skins) وخطوة المشي، لهجة الموديل.
-- `dialect.json`: ترجمة الرسايل. المفتاح هو النص المصري الأصلي كما هو في الكود، والقيمة صيغة الشخصية. اللي مش موجود بيطلع مصري.
-- `commands.json`: كلمات اللهجة اللي بتتحول لأوامر (`dialect`)، وكلمات الإلغاء (`cancel`) و«حاجة تانية» (`other`).
-- `assets/`: صور `<skin>.png` و`<skin>_blink.png` و`<skin>_walk1.png` و`<skin>_walk2.png`.
 
-اللي في `{0}` `{1}` متغيرات، و`{name}` اسم الشخصية، و`{owner}` اسم صاحبها، و`{hotkey}` الاختصار. لازم تفضل في الترجمة.
-
-## لسه متجربش على ويندوز
-`build.bat`، تشغيل مع ويندوز، الاختصار، الشورتكت.
-
-## التحديثات
-- كل إصدار على GitHub (`MohammadSalem-7/mini-assistants`) فيه exe لكل شخصية و`manifest.json`.
-- الشخصية بتتحقق لوحدها عند التشغيل، ومن الإعدادات (تبويب «التحديثات»)، أو بكتابة «تحقق من التحديثات».
-- التحميل بعد موافقة المستخدم، وبيتحقق من الهاش ومن إن الـ exe بتاع نفس الشخصية قبل ما يبدّل.
-
-### إصدار جديد
-1. عدّل `release.json` (ملاحظات الإصدار `notes`، والإشعارات `notices`: `{"id": رقم جديد, "text": {"default": "...", "hamouda": "..."}, "characters": ["hamouda"]}` والـ characters اختياري).
-2. `git commit` و`git push`.
-3. `git tag v1.0.1` ثم `git push origin v1.0.1`.
-GitHub Actions بيبني كل الشخصيات وينشر الإصدار لوحده.
+1. انسخ `characters/hamouda` باسم `characters/<id>`.
+2. حط الصور في `assets` باسم الشكل: `<skin>.png` و`<skin>_blink.png` و`<skin>_walk1.png` و`<skin>_walk2.png`. الأولى بس هي المطلوبة.
+3. عدّل `character.json`:
+   - `id` و`name` و`name_en` و`owner` و`owner_en`: الأسماء المستخدمة في الرسايل
+   - `exe`: اسم الملف الناتج، و`registry`: اسم بدء التشغيل مع ويندوز
+   - `hotkey`: حرف واحد، بيتحول لـ Ctrl+Alt+الحرف
+   - `timezone`: مثلاً `Africa/Cairo`
+   - `model_dialect`: اللهجة اللي الموديل يرد بيها
+   - `default_skin` و`skins`: كل شكل له `label`، و`step` (البكسلات في كل حركة) لو بيمشي
+4. `dialect.json`: بيبدّل الرسايل. المفتاح هو النص المصري الأصلي، والقيمة النص الجديد. اللي مش موجود بيفضل مصري.
+5. `commands.json`: `dialect` بيحوّل كلامك للأوامر اللي البرنامج فاهمها، و`cancel` و`other` بيضيفوا كلمات.
+6. شغّل `run.bat <id>`. و`build_all.bat` بيلقط المجلد الجديد لوحده.
 
 ## الحقوق
-كل الحقوق محفوظة © 2026 Mohammed Salem. التفاصيل في ملف `LICENSE`.
+
+كل الحقوق محفوظة. التفاصيل في `LICENSE`.
