@@ -19,6 +19,13 @@ WORK = HERE / "update"
 SHOW_FILE = "--persona-id"
 
 
+def fresh_env() -> dict:
+    env = {k: v for k, v in os.environ.items()
+           if k != "PERSONA" and k != "_MEIPASS2" and not k.startswith("_PYI_")}
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    return env
+
+
 def current() -> str:
     try:
         return (persona.ROOT / "version.txt").read_text(encoding="utf-8").strip()
@@ -56,9 +63,8 @@ def verify_persona(path: Path) -> bool:
     out = WORK / "id.txt"
     out.unlink(missing_ok=True)
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    env = {k: v for k, v in os.environ.items() if k != "PERSONA"}
     subprocess.run([str(path), SHOW_FILE, str(out)], timeout=120, creationflags=flags,
-                   capture_output=True, env=env)
+                   capture_output=True, env=fresh_env())
     try:
         return out.read_text(encoding="utf-8").strip() == persona.ID
     except OSError:
@@ -98,8 +104,9 @@ def install(new: Path, current_exe: Path = None, launch: bool = True) -> None:
         old.rename(exe)
         raise
     if launch:
-        subprocess.Popen(f'ping -n 3 127.0.0.1 >nul & start "" "{exe}"', shell=True,
+        subprocess.Popen([str(exe), "--wait", str(os.getpid())], env=fresh_env(), close_fds=True,
                          creationflags=getattr(subprocess, "DETACHED_PROCESS", 0)
+                         | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
                          | getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
