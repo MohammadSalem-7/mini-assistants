@@ -124,6 +124,18 @@ class Settings(QDialog):
         form.addRow(check)
         tabs.addTab(updates, _("التحديثات"))
 
+        access = QWidget()
+        access_form = QFormLayout(access)
+        self.media = QCheckBox()
+        self.media.setChecked(s["media"])
+        self.notifications = QCheckBox()
+        self.notifications.setChecked(s["notifications"])
+        self.notif_ignore = QLineEdit(s["notif_ignore"])
+        access_form.addRow(_("يتحكم في المشغّل واليوتيوب"), self.media)
+        access_form.addRow(_("يعرض إشعارات ويندوز"), self.notifications)
+        access_form.addRow(_("تجاهل إشعارات (بفاصلة)"), self.notif_ignore)
+        tabs.addTab(access, _("الصلاحيات"))
+
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save
                                    | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.save)
@@ -149,7 +161,9 @@ class Settings(QDialog):
         extras.write(extras.SETTINGS, {
             **extras.settings(), "name": self.name.text().strip() or _("{owner}"),
             "city": self.city.text().strip(), "briefing": self.briefing.isChecked(),
-            "auto_update": self.auto_update.isChecked(),
+            "auto_update": self.auto_update.isChecked(), "media": self.media.isChecked(),
+            "notifications": self.notifications.isChecked(),
+            "notif_ignore": self.notif_ignore.text().strip(),
             **{k: b.text() for k, b in self.colors.items()}})
         extras.write(features.MODES, {
             name: {"open": [x.strip() for x in opens.replace("،", ",").split(",") if x.strip()],

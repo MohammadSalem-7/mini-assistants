@@ -101,6 +101,29 @@ def _session(seek=None):
         return None
 
 
+def now_playing():
+    try:
+        from winrt.windows.media.control import \
+            GlobalSystemMediaTransportControlsSessionManager as Manager
+
+        async def run():
+            session = (await Manager.request_async()).get_current_session()
+            if not session:
+                return None
+            props = await session.try_get_media_properties_async()
+            if not props.title:
+                return None
+            return session.source_app_user_model_id, props.title, props.artist
+
+        with ThreadPoolExecutor(1) as pool:
+            return pool.submit(asyncio.run, run()).result(timeout=5)
+    except ImportError:
+        return None
+    except Exception:
+        log.warning("معرفتش أقرا اللي شغال", exc_info=True)
+        return None
+
+
 def player_position():
     return _session()
 

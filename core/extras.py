@@ -22,7 +22,7 @@ HISTORY = HERE / "history.json"
 DEFAULTS = {"name": _("{owner}"), "city": "", "glow": "#38e8ff", "trim": "#c9a24b",
             "hood": "#221c2e", "briefing": True, "last_briefing": "",
             "timezone": persona.cfg["timezone"], "clipboard": False, "files": False, "share_memory": False,
-            "setup_done": False, "auto_update": True, "seen_notices": [], "skin": persona.cfg["default_skin"], "roots": [], "walk": True, "chatter": True,
+            "setup_done": False, "auto_update": True, "media": False, "notifications": False, "notif_ignore": "Windows Security, Microsoft Store", "seen_notices": [], "skin": persona.cfg["default_skin"], "roots": [], "walk": True, "chatter": True,
             "health": True, "speak": False}
 
 

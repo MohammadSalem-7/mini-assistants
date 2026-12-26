@@ -14,6 +14,7 @@ from actions import Actions
 from life import Life
 from update_ui import UpdateUI
 import update
+from notifications import Watcher
 from voice import Chirp, Recorder, Speaker
 import features
 import library
@@ -161,6 +162,7 @@ class Assistant(Actions, UpdateUI, QWidget):
             self.onboard()
             return
         QTimer.singleShot(6000, self.auto_check_updates)
+        self.apply_notifications()
         self.morning()
         if extras.settings()["files"] and not library.load():
             self.start_scan()
@@ -268,9 +270,41 @@ class Assistant(Actions, UpdateUI, QWidget):
             self.brain.reload()
             self.say(f"تمام يا {extras.settings()['name']}، أنا جاهز ✅", "bot")
             QTimer.singleShot(4000, self.auto_check_updates)
+            self.apply_notifications()
             self.morning()
             if extras.settings()["files"]:
                 self.start_scan()
+
+    def apply_notifications(self):
+        watcher = getattr(self, "watcher", None)
+        wanted = extras.settings()["notifications"]
+        if watcher and watcher.isRunning():
+            if wanted:
+                return
+            watcher.stop()
+            return
+        if not wanted:
+            return
+        self.watcher = Watcher()
+        self.watcher.found.connect(self.on_notification)
+        self.watcher.problem.connect(self.on_notification_problem)
+        self.watcher.start()
+        QApplication.instance().aboutToQuit.connect(self.stop_watcher)
+
+    def stop_watcher(self):
+        watcher = getattr(self, "watcher", None)
+        if watcher:
+            watcher.stop()
+            watcher.wait(4000)
+
+    def on_notification(self, app, text):
+        line = f"📩 {app}: {text}"
+        self.say(line, "bot")
+        self.life.tell(line)
+
+    def on_notification_problem(self, kind):
+        if kind == "denied":
+            self.say(_("ويندوز رافض يدّيني صلاحية قراءة الإشعارات. فعّلها من إعدادات ويندوز > الخصوصية > الإشعارات."), "bot")
 
     def open_settings(self):
         dialog = Settings(self)
@@ -278,6 +312,7 @@ class Assistant(Actions, UpdateUI, QWidget):
             self.brain.reload()
             self.load_theme()
             self.say("حفظت الإعدادات ✅", "bot")
+            self.apply_notifications()
             if dialog.check_now:
                 self.check_updates()
 

@@ -3,7 +3,7 @@ cd /d "%~dp0"
 echo Installing requirements...
 python -m pip install -r requirements.txt pyinstaller
 if errorlevel 1 goto fail
-python -m pip install winrt-runtime winrt-Windows.Foundation winrt-Windows.Media.Control
+python -m pip install winrt-runtime winrt-Windows.Foundation winrt-Windows.Media.Control winrt-Windows.Foundation.Collections winrt-Windows.ApplicationModel winrt-Windows.UI.Notifications winrt-Windows.UI.Notifications.Management
 if exist dist rmdir /s /q dist
 for /d %%d in (characters\*) do call :one %%~nxd
 if errorlevel 1 goto fail

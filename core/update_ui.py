@@ -1,4 +1,4 @@
-import re
+import persona
 
 from PyQt6.QtCore import QThread, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QApplication
@@ -47,8 +47,11 @@ class UpdateUI:
             return
         seen = extras.settings()["seen_notices"]
         for notice in info["notices"]:
-            if notice["id"] not in seen and notice["text"]:
-                self.notify("📣 " + notice["text"])
+            text = notice["text"]
+            if isinstance(text, dict):
+                text = text.get(persona.ID) or text.get("default", "")
+            if notice["id"] not in seen and text:
+                self.notify("📣 " + text)
         extras.set_setting("seen_notices", sorted({*seen, *(n["id"] for n in info["notices"])}))
         if not info["available"]:
             if manual:
