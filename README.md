@@ -2,12 +2,13 @@
 
 Small desktop assistants for Windows. Each one is a character that lives on your screen, walks around, and does things when you type to it: plays music from your folders, opens apps and files, sets timers and reminders, controls the volume, keeps notes, shows the weather, and shuts the PC down. Anything it doesn't know is passed to a language model through your own API key.
 
-All characters share one codebase. Each folder in `characters/` holds the name, images and dialect of one character. Included: `medo` (Egyptian) and `hamouda` (Palestinian).
+All characters share one codebase. Each folder in `characters/` holds the name, images and dialect of one character. Included: `medo` (Egyptian), `hamouda` (Palestinian) and `shafik` (Egyptian).
 
 ## Run
 
     run.bat medo
     run.bat hamouda
+    run.bat shafik
 
 Needs Python 3.12 or newer. User data is saved in `data/<character>`.
 
@@ -51,12 +52,13 @@ https://mohammadsalem-7.github.io/me/
 
 مساعدين صغيرين لويندوز. كل واحد شخصية بتعيش على الشاشة وتمشي وتنفذ اللي تكتبه لها: تشغل أغاني من فولدراتك، وتفتح برامج وملفات، وتضبط تايمر وتنبيهات، وتتحكم في الصوت، وتسجل ملاحظات، وتجيب الطقس، وتقفل الجهاز. أي حاجة مش فاهماها بتبعتها لموديل لغة بمفتاحك إنت.
 
-الكود واحد لكل الشخصيات، وكل مجلد في `characters/` فيه اسم وصور ولهجة شخصية. الموجود: `medo` (مصري) و`hamouda` (فلسطيني).
+الكود واحد لكل الشخصيات، وكل مجلد في `characters/` فيه اسم وصور ولهجة شخصية. الموجود: `medo` (مصري) و`hamouda` (فلسطيني) و`shafik` (مصري).
 
 ## التشغيل
 
     run.bat medo
     run.bat hamouda
+    run.bat shafik
 
 لازم Python 3.12 أو أحدث. بيانات المستخدم بتتحفظ في `data/<الشخصية>`.
 

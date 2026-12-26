@@ -1,0 +1,21 @@
+{
+ "id": "shafik",
+ "name": "شفيق الميت",
+ "name_en": "Shafik",
+ "owner": "يوسف",
+ "owner_en": "Yousef",
+ "exe": "Shafik",
+ "registry": "ShafikJr",
+ "old_registry": [],
+ "hotkey": "Y",
+ "timezone": "",
+ "model_dialect": "Egyptian Arabic",
+ "default_skin": "shafik",
+ "colors": false,
+ "skins": {
+  "shafik": {
+   "label": "شفيق",
+   "step": 1
+  }
+ }
+}
